@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nada's World</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --hot-pink: #FF1D8E;
+    --deep-pink: #C4006B;
+    --rose: #FF6EB4;
+    --lilac: #D4A8FF;
+    --mauve: #C9A8D4;
+    --purple-dark: #5C3470;
+    --gold: #FFD700;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #000;
+    font-family: 'Inter', sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  /* ── LANDING ── */
+  #landing {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    z-index: 1000;
+    transition: opacity 0.8s ease;
+  }
+  #landing.fade-out { opacity:0; pointer-events:none; }
+
+  /* ── SCENE WRAPPER ── */
+  .compact-scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  /* Floating animation on the SVG container */
+  #compact-visual {
+    animation: floatBob 3.5s ease-in-out infinite;
+    cursor: pointer;
+    position: relative;
+  }
+  @keyframes floatBob {
+    0%,100% { transform: translateY(0) rotate(-1deg); }
+    50%      { transform: translateY(-12px) rotate(1deg); }
+  }
+
+  /* Calling rings */
+  .call-rings {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .call-ring {
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 2px solid rgba(201,168,212,0.7);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%) scale(0.5);
+    opacity: 0;
+    animation: callRing 2s ease-out infinite;
+  }
+  .call-ring:nth-child(2) { animation-delay: 0.65s; }
+  .call-ring:nth-child(3) { animation-delay: 1.3s; }
+  @keyframes callRing {
+    0%   { transform: translate(-50%,-50%) scale(0.5); opacity: 0.9; }
+    100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; }
+  }
+
+  /* Tap prompt */
+  .open-prompt {
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    color: rgba(201,168,212,0.7);
+    text-transform: uppercase;
+    animation: breathe 2.2s ease-in-out infinite;
+    text-align: center;
+  }
+  @keyframes breathe {
+    0%,100% { opacity: 0.5; }
+    50%      { opacity: 1; }
+  }
+
+  /* Scroll hint */
+  .scroll-hint {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; transition: opacity 0.7s ease; pointer-events: none;
+  }
+  .scroll-hint.show { opacity: 1; }
+  .scroll-hint span { font-size: 10px; letter-spacing: 3px; color: rgba(201,168,212,0.6); text-transform: uppercase; }
+  .scroll-chevron {
+    width: 14px; height: 14px;
+    border-right: 1.5px solid rgba(201,168,212,0.6);
+    border-bottom: 1.5px solid rgba(201,168,212,0.6);
+    transform: rotate(45deg);
+    animation: chevronBounce 1.5s ease-in-out infinite;
+  }
+  @keyframes chevronBounce {
+    0%,100% { transform: rotate(45deg) translate(0,0); }
+    50%      { transform: rotate(45deg) translate(3px,3px); }
+  }
+
+  /* ── PARTICLES ── */
+  #particle-canvas {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 1; opacity: 0.35;
+  }
+
+  /* ── FLYING COMPACT ── */
+  #flying-compact {
+    position: fixed; z-index: 900; pointer-events: none;
+    display: none; will-change: transform, left, top;
+  }
+
+  /* ── BAG ── */
+  #bag-btn {
+    position: fixed; bottom: 28px; right: 28px;
+    z-index: 500; display: none; cursor: pointer;
+    filter: drop-shadow(0 8px 24px rgba(201,168,212,0.5));
+    transition: transform 0.3s ease, filter 0.3s ease;
+  }
+  #bag-btn:hover { transform: scale(1.12) rotate(-6deg); filter: drop-shadow(0 12px 32px rgba(255,29,142,0.5)); }
+  #bag-btn.show { display: block; }
+
+  /* ── NAV ── */
+  #quick-nav {
+    position: fixed; top:0; left:0; right:0; height: 54px;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(201,168,212,0.15);
+    z-index: 200; display: none; align-items: center;
+    justify-content: space-between; padding: 0 32px;
+  }
+  #quick-nav.show { display: flex; }
+  .nav-logo { font-family:'Playfair Display',serif; font-size:15px; color:var(--mauve); letter-spacing:1px; }
+  .nav-links { display:flex; gap:22px; }
+  .nav-link { font-size:11px; letter-spacing:1.5px; color:rgba(255,255,255,0.45); text-transform:uppercase; cursor:pointer; text-decoration:none; transition:color 0.2s; }
+  .nav-link:hover { color:var(--mauve); }
+
+  /* ── MAIN CONTENT ── */
+  #main-content { display:none; background:#000; min-height:100vh; padding-top:54px; }
+  #main-content.show { display:block; }
+
+  .section {
+    min-height: 100vh; padding: 100px 56px;
+    position: relative; display: flex;
+    flex-direction: column; justify-content: center;
+    border-top: 1px solid rgba(201,168,212,0.08);
+  }
+  .eyebrow { font-size:10px; letter-spacing:3.5px; color:var(--mauve); text-transform:uppercase; margin-bottom:14px; }
+  .sec-title {
+    font-family:'Playfair Display',serif;
+    font-size: clamp(38px,6vw,76px);
+    font-weight:700; line-height:1.05; color:#fff; margin-bottom:20px;
+  }
+  .sec-title em { color:var(--mauve); font-style:italic; }
+  .sec-body { font-size:16px; line-height:1.85; color:rgba(255,255,255,0.55); max-width:540px; margin-bottom:36px; }
+
+  /* About */
+  #sec-about { background: linear-gradient(180deg,#000 0%,#0c0510 100%); }
+  .about-grid { display:grid; grid-template-columns:1fr 1.3fr; gap:64px; align-items:center; }
+  .about-frame {
+    aspect-ratio:3/4; border-radius:24px;
+    background:linear-gradient(135deg,rgba(201,168,212,0.12),rgba(92,52,112,0.2));
+    border:1px solid rgba(201,168,212,0.2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:72px; position:relative; overflow:hidden;
+  }
+  .about-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+  .tag {
+    padding:5px 14px; border-radius:99px; font-size:11px; letter-spacing:0.5px;
+    color:var(--mauve); border:1px solid rgba(201,168,212,0.3);
+    background:rgba(201,168,212,0.07); transition:all 0.2s;
+  }
+  .tag:hover { background:rgba(201,168,212,0.18); color:#fff; }
+
+  /* Work */
+  #sec-work { background:#000; }
+  .work-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; margin-top:36px; }
+  .work-card {
+    border-radius:18px; border:1px solid rgba(255,255,255,0.06);
+    background:rgba(255,255,255,0.025); padding:26px; cursor:pointer;
+    transition:transform 0.3s,border-color 0.3s,background 0.3s;
+    position:relative; overflow:hidden;
+  }
+  .work-card:hover { transform:translateY(-6px); border-color:rgba(201,168,212,0.35); background:rgba(201,168,212,0.05); }
+  .work-card-bar { height:2px; width:100%; margin-bottom:22px; border-radius:1px; }
+  .bar-mauve { background:linear-gradient(90deg,var(--mauve),#9A70C4); }
+  .bar-pink  { background:linear-gradient(90deg,var(--hot-pink),var(--rose)); }
+  .bar-gold  { background:linear-gradient(90deg,var(--gold),#FFA500); }
+  .work-card-label { font-size:10px; letter-spacing:1.5px; color:var(--mauve); text-transform:uppercase; margin-bottom:8px; }
+  .work-card-title { font-family:'Playfair Display',serif; font-size:19px; color:#fff; margin-bottom:8px; }
+  .work-card-desc { font-size:13px; color:rgba(255,255,255,0.45); line-height:1.75; }
+
+  /* Skills */
+  #sec-skills { background:linear-gradient(180deg,#000,#060210); }
+  .skills-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:36px; }
+  .skill-pill {
+    display:flex; align-items:center; gap:14px; padding:14px 18px;
+    border-radius:12px; border:1px solid rgba(255,255,255,0.05);
+    background:rgba(255,255,255,0.02); transition:all 0.3s;
+    opacity:0; transform:translateY(20px);
+  }
+  .skill-pill.reveal { opacity:1; transform:translateY(0); }
+  .skill-pill:hover { border-color:rgba(201,168,212,0.3); background:rgba(201,168,212,0.06); transform:translateX(4px); }
+  .skill-name { font-size:13px; color:rgba(255,255,255,0.75); }
+  .skill-bar-bg { margin-top:5px; height:2px; background:rgba(255,255,255,0.07); border-radius:1px; }
+  .skill-bar { height:2px; border-radius:1px; background:linear-gradient(90deg,var(--mauve),#9A70C4); transform:scaleX(0); transform-origin:left; transition:transform 1s ease; }
+
+  /* Blog / Play */
+  #sec-blog,#sec-play { background:#000; }
+  .content-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:36px; }
+  .content-card {
+    padding:26px; border-radius:16px;
+    background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06);
+    cursor:pointer; transition:all 0.3s;
+  }
+  .content-card:hover { background:rgba(201,168,212,0.05); border-color:rgba(201,168,212,0.25); transform:translateY(-4px); }
+  .card-date { font-size:10px; letter-spacing:2px; color:var(--mauve); text-transform:uppercase; margin-bottom:10px; }
+  .card-title { font-family:'Playfair Display',serif; font-size:17px; color:#fff; margin-bottom:8px; line-height:1.35; }
+  .card-excerpt { font-size:13px; color:rgba(255,255,255,0.4); line-height:1.75; }
+
+  /* Contact */
+  #sec-contact { background:linear-gradient(180deg,#000,#080010); text-align:center; align-items:center; }
+  .contact-links { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:28px; }
+  .btn-primary {
+    padding:13px 32px; border-radius:99px; font-size:13px; font-weight:500;
+    letter-spacing:0.5px; background:var(--mauve); color:#1a0025;
+    border:none; cursor:pointer; transition:all 0.3s; text-decoration:none;
+    display:inline-block;
+  }
+  .btn-primary:hover { background:#fff; box-shadow:0 0 28px rgba(201,168,212,0.4); }
+  .btn-ghost {
+    padding:13px 28px; border-radius:99px; font-size:13px;
+    background:transparent; color:rgba(255,255,255,0.55);
+    border:1px solid rgba(255,255,255,0.18); cursor:pointer; transition:all 0.3s; text-decoration:none; display:inline-block;
+  }
+  .btn-ghost:hover { border-color:rgba(201,168,212,0.5); color:var(--mauve); }
+
+  .footer-note { margin-top:80px; color:rgba(255,255,255,0.15); font-size:11px; letter-spacing:2.5px; text-transform:uppercase; }
+
+  /* Glow blobs */
+  .glow-blob {
+    position:absolute; border-radius:50%; pointer-events:none;
+    background:radial-gradient(ellipse,rgba(201,168,212,0.1) 0%,transparent 70%);
+  }
+
+  /* Compact overlay */
+  #compact-overlay {
+    position:fixed; inset:0; z-index:800;
+    background:rgba(0,0,0,0.72); backdrop-filter:blur(10px);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transition:opacity 0.4s ease; pointer-events:none;
+  }
+  #compact-overlay.show { opacity:1; pointer-events:all; }
+  .overlay-box {
+    background:linear-gradient(145deg,#1c0f28,#110820);
+    border:1.5px solid rgba(201,168,212,0.35);
+    border-radius:24px; padding:28px 24px; width:300px;
+    text-align:center;
+    transform:scale(0.85); transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #compact-overlay.show .overlay-box { transform:scale(1); }
+  .overlay-title {
+    font-family:'Playfair Display',serif; font-size:17px;
+    color:var(--mauve); margin-bottom:18px; letter-spacing:0.5px;
+  }
+  .overlay-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+  .overlay-tile {
+    padding:12px 8px; border-radius:11px; cursor:pointer;
+    background:rgba(201,168,212,0.08); border:1px solid rgba(201,168,212,0.2);
+    color:rgba(255,255,255,0.85); font-size:13px;
+    transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .overlay-tile:hover { background:rgba(201,168,212,0.2); color:#fff; transform:scale(1.04); }
+  .overlay-close { font-size:11px; letter-spacing:2px; color:rgba(255,255,255,0.3); cursor:pointer; text-transform:uppercase; }
+  .overlay-close:hover { color:var(--mauve); }
+
+  @media(max-width:768px) {
+    .section { padding:80px 24px; }
+    .about-grid { grid-template-columns:1fr; gap:32px; }
+    #quick-nav { padding:0 16px; }
+    .nav-links { gap:14px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<!-- ══════════════════════════════════
+     LANDING
+══════════════════════════════════ -->
+<div id="landing">
+  <div class="compact-scene">
+
+    <!-- Calling rings -->
+    <div class="call-rings" id="call-rings">
+      <div class="call-ring"></div>
+      <div class="call-ring"></div>
+      <div class="call-ring"></div>
+    </div>
+
+    <!-- COMPOWDER SVG CONTAINER -->
+    <div id="compact-visual">
+
+      <!-- CLOSED STATE -->
+      <svg id="compact-closed" viewBox="0 0 420 260" width="420" height="260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bodyGrad" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#E8BFEA"/>
+            <stop offset="45%" stop-color="#C9A8D4"/>
+            <stop offset="100%" stop-color="#7A4E8A"/>
+          </radialGradient>
+          <radialGradient id="topGrad" cx="40%" cy="30%" r="60%">
+            <stop offset="0%" stop-color="#F0D0F5"/>
+            <stop offset="50%" stop-color="#DDB8E8"/>
+            <stop offset="100%" stop-color="#9B6BAB"/>
+          </radialGradient>
+          <radialGradient id="darkGrad" cx="50%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#7A4E8A"/>
+            <stop offset="100%" stop-color="#3E1E50"/>
+          </radialGradient>
+          <radialGradient id="lensGrad" cx="38%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#90EE60"/>
+            <stop offset="50%" stop-color="#3CB845"/>
+            <stop offset="100%" stop-color="#1A6020"/>
+          </radialGradient>
+          <radialGradient id="lensShine" cx="35%" cy="30%" r="40%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.7)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="softShadow">
+            <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="rgba(60,10,80,0.55)"/>
+          </filter>
+          <clipPath id="bodyClip">
+            <ellipse cx="210" cy="148" rx="175" ry="92"/>
+          </clipPath>
+        </defs>
+
+        <!-- Main body shadow -->
+        <ellipse cx="214" cy="230" rx="155" ry="22" fill="rgba(20,0,40,0.45)"/>
+
+        <!-- Dark bottom rim / underside -->
+        <ellipse cx="210" cy="158" rx="178" ry="95" fill="#3E1E50"/>
+
+        <!-- Main body — the big oval pill -->
+        <ellipse cx="210" cy="143" rx="178" ry="90" fill="url(#bodyGrad)" filter="url(#softShadow)"/>
+
+        <!-- Top dome highlight -->
+        <ellipse cx="210" cy="118" rx="164" ry="70" fill="url(#topGrad)"/>
+
+        <!-- Panel seam line across middle -->
+        <path d="M40,148 Q210,128 380,148" fill="none" stroke="#7A4E8A" stroke-width="1.8" opacity="0.5"/>
+
+        <!-- Left accent bump -->
+        <ellipse cx="46" cy="143" rx="22" ry="28" fill="#8A5A9A" stroke="#6A3A7A" stroke-width="1.2"/>
+        <ellipse cx="46" cy="143" rx="15" ry="20" fill="#9B6BAB" opacity="0.6"/>
+
+        <!-- Right accent bump -->
+        <ellipse cx="374" cy="143" rx="22" ry="28" fill="#8A5A9A" stroke="#6A3A7A" stroke-width="1.2"/>
+        <ellipse cx="374" cy="143" rx="15" ry="20" fill="#9B6BAB" opacity="0.6"/>
+
+        <!-- GREEN LENS — right side -->
+        <circle cx="316" cy="155" r="30" fill="#2A1A3A" stroke="#1A0A28" stroke-width="2.5"/>
+        <circle cx="316" cy="155" r="24" fill="url(#lensGrad)"/>
+        <circle cx="316" cy="155" r="24" fill="url(#lensShine)" opacity="0.7"/>
+        <circle cx="316" cy="155" r="18" fill="#3CB845" opacity="0.4"/>
+        <!-- Lens highlight dot -->
+        <circle cx="308" cy="147" r="6" fill="rgba(255,255,255,0.55)"/>
+        <circle cx="316" cy="155" r="24" fill="none" stroke="#1A5020" stroke-width="1.5" opacity="0.6"/>
+        <!-- Outer lens ring -->
+        <circle cx="316" cy="155" r="30" fill="none" stroke="#4A2A5A" stroke-width="3"/>
+        <circle cx="316" cy="155" r="33" fill="none" stroke="#3A1A4A" stroke-width="1.5" opacity="0.5"/>
+
+        <!-- PINK HEART on top -->
+        <path d="M210,82 C210,82 196,70 196,60 C196,52 202,48 208,50 C210,51 210,53 210,53 C210,53 210,51 212,50 C218,48 224,52 224,60 C224,70 210,82 210,82 Z"
+          fill="#FF2D9A" filter="url(#glow)" opacity="0.95"/>
+        <path d="M210,78 C210,78 199,68 199,60 C199,54 204,51 208,52" fill="none" stroke="rgba(255,180,220,0.6)" stroke-width="1.5"/>
+
+        <!-- Subtle panel lines on body -->
+        <path d="M90,120 Q140,112 190,118" fill="none" stroke="rgba(180,140,200,0.25)" stroke-width="1"/>
+        <path d="M90,165 Q140,172 190,168" fill="none" stroke="rgba(60,20,80,0.35)" stroke-width="1"/>
+
+        <!-- Bottom notch / grip -->
+        <path d="M170,218 Q210,226 250,218" fill="none" stroke="#5A3A6A" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M185,222 Q210,228 235,222" fill="none" stroke="#7A5A8A" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+
+      <!-- OPEN STATE (hidden initially) -->
+      <svg id="compact-open" viewBox="0 0 380 430" width="340" height="385" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+        <defs>
+          <radialGradient id="rimGrad" cx="50%" cy="50%" r="52%">
+            <stop offset="0%" stop-color="#E0C4E8"/>
+            <stop offset="70%" stop-color="#C2A0D0"/>
+            <stop offset="100%" stop-color="#8A6298"/>
+          </radialGradient>
+          <radialGradient id="screenBg" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#C8E8F8"/>
+            <stop offset="60%" stop-color="#A8D4F0"/>
+            <stop offset="100%" stop-color="#88B8E0"/>
+          </radialGradient>
+          <radialGradient id="heartRingGrad" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#A0C8F0"/>
+            <stop offset="100%" stop-color="#6090C8"/>
+          </radialGradient>
+          <radialGradient id="baseGrad" cx="50%" cy="50%" r="52%">
+            <stop offset="0%" stop-color="#C8A8D8"/>
+            <stop offset="70%" stop-color="#A888B8"/>
+            <stop offset="100%" stop-color="#786088"/>
+          </radialGradient>
+          <radialGradient id="mirrorGrad" cx="45%" cy="40%" r="58%">
+            <stop offset="0%" stop-color="#D8EEF8"/>
+            <stop offset="100%" stop-color="#A8C8E0"/>
+          </radialGradient>
+          <filter id="screenGlow">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="dropSh">
+            <feDropShadow dx="0" dy="10" stdDeviation="20" flood-color="rgba(40,0,60,0.5)"/>
+          </filter>
+          <clipPath id="upperCircle"><circle cx="190" cy="155" r="148"/></clipPath>
+          <clipPath id="lowerCircle"><circle cx="190" cy="305" r="115"/></clipPath>
+          <!-- heart ring path for animation -->
+          <radialGradient id="hrg" cx="45%" cy="38%" r="56%">
+            <stop offset="0%" stop-color="#D0E8FF"/>
+            <stop offset="100%" stop-color="#7AAAD8"/>
+          </radialGradient>
+        </defs>
+
+        <!-- ── UPPER LID ── -->
+        <!-- Outer rim shadow -->
+        <circle cx="190" cy="155" r="152" fill="rgba(30,5,50,0.5)" transform="translate(3,6)"/>
+        <!-- Rim -->
+        <circle cx="190" cy="155" r="152" fill="url(#rimGrad)" filter="url(#dropSh)"/>
+        <!-- Inner dark ring -->
+        <circle cx="190" cy="155" r="148" fill="#6A4878"/>
+        <!-- Screen area -->
+        <circle cx="190" cy="150" r="134" fill="#7A5888"/>
+        <!-- Blue screen surface -->
+        <circle cx="190" cy="148" r="126" fill="url(#screenBg)" clip-path="url(#upperCircle)"/>
+
+        <!-- Grid lines on screen (subtle) -->
+        <g clip-path="url(#upperCircle)" opacity="0.18">
+          <line x1="64" y1="30" x2="64" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="90" y1="30" x2="90" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="116" y1="30" x2="116" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="142" y1="30" x2="142" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="168" y1="30" x2="168" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="194" y1="30" x2="194" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="220" y1="30" x2="220" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="246" y1="30" x2="246" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="272" y1="30" x2="272" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="298" y1="30" x2="298" y2="270" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="48" x2="316" y2="48" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="74" x2="316" y2="74" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="100" x2="316" y2="100" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="126" x2="316" y2="126" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="152" x2="316" y2="152" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="178" x2="316" y2="178" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="204" x2="316" y2="204" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="230" x2="316" y2="230" stroke="#6090B8" stroke-width="0.8"/>
+          <line x1="64" y1="256" x2="316" y2="256" stroke="#6090B8" stroke-width="0.8"/>
+        </g>
+
+        <!-- HEART RING on screen (calling display) -->
+        <g id="screen-heart-ring">
+          <!-- Ring band -->
+          <ellipse cx="190" cy="168" rx="45" ry="16" fill="none" stroke="url(#hrg)" stroke-width="9" opacity="0.85"/>
+          <ellipse cx="190" cy="168" rx="45" ry="16" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>
+          <!-- Gem highlight -->
+          <ellipse cx="190" cy="165" rx="10" ry="7" fill="rgba(220,240,255,0.6)" stroke="rgba(180,220,255,0.7)" stroke-width="1"/>
+
+          <!-- Heart on ring -->
+          <path d="M190,148 C190,148 178,137 178,128 C178,120 183,116 188,118 C189.5,118.5 190,120 190,120 C190,120 190.5,118.5 192,118 C197,116 202,120 202,128 C202,137 190,148 190,148 Z"
+            fill="#7AAAD8" stroke="rgba(180,220,255,0.7)" stroke-width="1.5"/>
+          <path d="M190,145 C190,145 181,135 181,128 C181,122 185,119 188,120"
+            fill="none" stroke="rgba(200,230,255,0.6)" stroke-width="1.5"/>
+        </g>
+
+        <!-- Screen frame / bezel bottom -->
+        <rect x="100" y="256" width="180" height="14" rx="4" fill="#5A3868" opacity="0.7" clip-path="url(#upperCircle)"/>
+        <!-- Buttons row below screen area -->
+        <rect x="130" y="274" width="36" height="11" rx="5" fill="#7A5888" stroke="rgba(255,255,255,0.15)" stroke-width="0.8"/>
+        <rect x="172" y="274" width="36" height="11" rx="5" fill="#7A5888" stroke="rgba(255,255,255,0.15)" stroke-width="0.8"/>
+        <rect x="214" y="274" width="36" height="11" rx="5" fill="#7A5888" stroke="rgba(255,255,255,0.15)" stroke-width="0.8"/>
+        <!-- Triangle / down button -->
+        <polygon points="190,289 182,299 198,299" fill="#6A4878"/>
+        <polygon points="190,291 184,298 196,298" fill="#8A6898"/>
+
+        <!-- Rim details — studs -->
+        <circle cx="52" cy="155" r="6" fill="#B890C8" stroke="#9A70A8" stroke-width="1"/>
+        <circle cx="328" cy="155" r="6" fill="#B890C8" stroke="#9A70A8" stroke-width="1"/>
+        <circle cx="100" cy="34" r="5" fill="#B890C8" stroke="#9A70A8" stroke-width="1"/>
+        <circle cx="280" cy="34" r="5" fill="#B890C8" stroke="#9A70A8" stroke-width="1"/>
+        <circle cx="100" cy="276" r="5" fill="#B890C8" stroke="#9A70A8" stroke-width="1"/>
+        <circle cx="280" cy="276" r="5" fill="#B890C8" stroke="#9A70A8" stroke-width="1"/>
+
+        <!-- Hinge connector area -->
+        <rect x="150" y="298" width="80" height="18" rx="5" fill="#5A3A68" stroke="#4A2A58" stroke-width="1.2"/>
+        <circle cx="176" cy="307" r="4" fill="#7A5888"/>
+        <circle cx="190" cy="307" r="4" fill="#7A5888"/>
+        <circle cx="204" cy="307" r="4" fill="#7A5888"/>
+
+        <!-- ── LOWER BASE ── -->
+        <!-- Outer rim shadow -->
+        <circle cx="190" cy="340" r="118" fill="rgba(30,5,50,0.45)" transform="translate(3,5)"/>
+        <!-- Rim -->
+        <circle cx="190" cy="340" r="118" fill="url(#rimGrad)"/>
+        <!-- Inner surface -->
+        <circle cx="190" cy="340" r="113" fill="url(#baseGrad)"/>
+
+        <!-- Mirror/tray area top-left of base -->
+        <rect x="88" y="300" width="90" height="62" rx="8" fill="url(#mirrorGrad)" stroke="rgba(180,200,220,0.5)" stroke-width="1" clip-path="url(#lowerCircle)"/>
+        <!-- Mirror shine line -->
+        <line x1="95" y1="306" x2="110" y2="318" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" clip-path="url(#lowerCircle)"/>
+
+        <!-- Grid of square powder pans — right side -->
+        <g clip-path="url(#lowerCircle)">
+          <!-- Row 1 -->
+          <rect x="192" y="302" width="28" height="28" rx="4" fill="#B878B0" stroke="rgba(255,255,255,0.18)" stroke-width="0.8" id="sq-about" class="powder-sq" data-section="about"/>
+          <rect x="224" y="302" width="22" height="22" rx="3" fill="#A068A8" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" id="sq-work" class="powder-sq" data-section="work"/>
+          <rect x="250" y="302" width="22" height="22" rx="3" fill="#9058A0" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" id="sq-skills" class="powder-sq" data-section="skills"/>
+          <!-- Row 2 -->
+          <rect x="192" y="334" width="22" height="22" rx="3" fill="#C888C0" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" id="sq-contact" class="powder-sq" data-section="contact"/>
+          <rect x="218" y="334" width="16" height="16" rx="3" fill="#8050A0" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" id="sq-blog" class="powder-sq" data-section="blog"/>
+          <rect x="238" y="334" width="16" height="16" rx="3" fill="#7048A0" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" id="sq-play" class="powder-sq" data-section="play"/>
+          <!-- Row 3 -->
+          <rect x="192" y="360" width="16" height="16" rx="3" fill="#D898C8" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
+          <rect x="212" y="360" width="12" height="12" rx="2" fill="#B878B8" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
+          <rect x="228" y="360" width="12" height="12" rx="2" fill="#9860A8" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
+          <rect x="244" y="360" width="12" height="12" rx="2" fill="#8058A0" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
+        </g>
+
+        <!-- Pencil / brush applicator -->
+        <g transform="rotate(-32, 272, 390)" clip-path="url(#lowerCircle)">
+          <rect x="264" y="330" width="7" height="52" rx="3" fill="#C0A0C8" stroke="#A880B0" stroke-width="0.8"/>
+          <polygon points="264,382 271,382 267.5,394" fill="#8A6090"/>
+          <rect x="265" y="331" width="3" height="4" rx="1" fill="rgba(255,255,255,0.4)"/>
+        </g>
+
+        <!-- Base rim studs -->
+        <circle cx="86" cy="340" r="5" fill="#C8A8D8" stroke="#A888B8" stroke-width="1"/>
+        <circle cx="294" cy="340" r="5" fill="#C8A8D8" stroke="#A888B8" stroke-width="1"/>
+        <circle cx="190" cy="224" r="4" fill="#C8A8D8" stroke="#A888B8" stroke-width="1"/>
+        <circle cx="134" cy="237" r="3.5" fill="#C8A8D8" stroke="#A888B8" stroke-width="1"/>
+        <circle cx="246" cy="237" r="3.5" fill="#C8A8D8" stroke="#A888B8" stroke-width="1"/>
+      </svg>
+
+    </div><!-- /compact-visual -->
+
+    <div class="open-prompt" id="open-prompt">tap to answer</div>
+    <div class="scroll-hint" id="scroll-hint">
+      <span>scroll to continue</span>
+      <div class="scroll-chevron"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     NAV
+══════════════════════════════════ -->
+<nav id="quick-nav">
+  <div class="nav-logo">Nada's World</div>
+  <div class="nav-links">
+    <a class="nav-link" href="#sec-about">About</a>
+    <a class="nav-link" href="#sec-work">Work</a>
+    <a class="nav-link" href="#sec-skills">Skills</a>
+    <a class="nav-link" href="#sec-blog">Blog</a>
+    <a class="nav-link" href="#sec-play">Play</a>
+    <a class="nav-link" href="#sec-contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     FLOATING BAG
+══════════════════════════════════ -->
+<div id="bag-btn" title="Open compowder">
+  <svg viewBox="0 0 90 100" width="68" height="76" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bagG" cx="45%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#E0B0D8"/>
+        <stop offset="100%" stop-color="#8A4A98"/>
+      </radialGradient>
+    </defs>
+    <!-- strap -->
+    <path d="M26,26 Q45,8 64,26" fill="none" stroke="#B880C8" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- heart body -->
+    <path d="M45,86 C45,86 8,64 8,40 C8,26 18,18 28,18 C36,18 43,24 45,30 C47,24 54,18 62,18 C72,18 82,26 82,40 C82,64 45,86 45,86Z" fill="url(#bagG)" stroke="#C890D8" stroke-width="1.5"/>
+    <!-- clasp -->
+    <circle cx="45" cy="38" r="9" fill="#D4A8E0" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+    <!-- heart on clasp -->
+    <path d="M45,36 C45,36 40,31.5 40,28.5 C40,26.5 41.5,25.5 43,26 C43.8,26.3 45,27.5 45,27.5 C45,27.5 46.2,26.3 47,26 C48.5,25.5 50,26.5 50,28.5 C50,31.5 45,36 45,36Z" fill="#7A3888" opacity="0.7"/>
+    <!-- stars -->
+    <polygon points="20,54 21.5,58.5 26.5,58.5 22.5,61.5 24,66 20,63 16,66 17.5,61.5 13.5,58.5 18.5,58.5" fill="#E0B0D8" opacity="0.8" transform="scale(0.65) translate(11,22)"/>
+    <polygon points="20,54 21.5,58.5 26.5,58.5 22.5,61.5 24,66 20,63 16,66 17.5,61.5 13.5,58.5 18.5,58.5" fill="#C890D8" opacity="0.6" transform="scale(0.48) translate(105,72)"/>
+  </svg>
+</div>
+
+<!-- ══════════════════════════════════
+     FLYING COMPACT
+══════════════════════════════════ -->
+<div id="flying-compact">
+  <svg viewBox="0 0 220 140" width="220" height="140" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="fcg" cx="38%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#E8BFEA"/>
+        <stop offset="100%" stop-color="#7A4E8A"/>
+      </radialGradient>
+      <radialGradient id="fcLens" cx="38%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#90EE60"/>
+        <stop offset="100%" stop-color="#1A6020"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="110" cy="80" rx="88" ry="45" fill="url(#fcg)" stroke="#C9A8D4" stroke-width="1.5"/>
+    <ellipse cx="110" cy="70" rx="80" ry="36" fill="#DDB8E8" opacity="0.5"/>
+    <circle cx="158" cy="84" r="18" fill="#2A1A3A"/>
+    <circle cx="158" cy="84" r="14" fill="url(#fcLens)"/>
+    <circle cx="152" cy="78" r="4" fill="rgba(255,255,255,0.55)"/>
+    <path d="M110,50 C110,50 103,43 103,37 C103,32 106,30 109,31 C109.5,31.2 110,32.5 110,32.5 C110,32.5 110.5,31.2 111,31 C114,30 117,32 117,37 C117,43 110,50 110,50Z" fill="#FF2D9A" opacity="0.9"/>
+  </svg>
+</div>
+
+<!-- ══════════════════════════════════
+     COMPACT OVERLAY
+══════════════════════════════════ -->
+<div id="compact-overlay">
+  <div class="overlay-box" onclick="event.stopPropagation()">
+    <div class="overlay-title">Quick Access</div>
+    <div class="overlay-grid">
+      <div class="overlay-tile" onclick="goToSection('about')">About</div>
+      <div class="overlay-tile" onclick="goToSection('work')">Work</div>
+      <div class="overlay-tile" onclick="goToSection('skills')">Skills</div>
+      <div class="overlay-tile" onclick="goToSection('blog')">Blog</div>
+      <div class="overlay-tile" onclick="goToSection('play')">Play</div>
+      <div class="overlay-tile" onclick="goToSection('contact')">Contact</div>
+    </div>
+    <div class="overlay-close" onclick="closeOverlay()">close</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════ -->
+<div id="main-content">
+
+  <section class="section" id="sec-about">
+    <div class="glow-blob" style="width:600px;height:600px;top:-150px;right:-150px;"></div>
+    <div class="about-grid">
+      <div>
+        <div class="about-frame"><span style="font-size:72px;position:relative;z-index:1;">✨</span></div>
+        <div class="about-tags">
+          <span class="tag">Frontend Dev</span>
+          <span class="tag">Creative Coder</span>
+          <span class="tag">Dark Fantasy</span>
+          <span class="tag">Y2K Cyber</span>
+          <span class="tag">Cottagecore</span>
+          <span class="tag">Web Audio</span>
+          <span class="tag">Canvas / SVG</span>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow">About Me</div>
+        <h2 class="sec-title">Hey, I'm <em>Nada.</em></h2>
+        <p class="sec-body">I'm a frontend developer and creative coder who builds immersive web experiences with real personality. I live at the intersection of dark fantasy aesthetics, Y2K cyber girl energy, and handmade scrapbook warmth.</p>
+        <p class="sec-body" style="margin-top:-16px;">My code speaks in canvas, SVG, and Web Audio. My projects tell stories. If it glows, animates, or makes you feel something — I had a lot of fun building it.</p>
+        <a class="btn-primary" href="#sec-contact">Say hello</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-work">
+    <div class="eyebrow">Selected Work</div>
+    <h2 class="sec-title">Things I've <em>Built</em></h2>
+    <p class="sec-body">Projects I'm proud of. Each one started as a vibe and became something real.</p>
+    <div class="work-grid">
+      <div class="work-card"><div class="work-card-bar bar-mauve"></div><div class="work-card-label">Canvas · Web Audio</div><div class="work-card-title">Sakura Goals</div><p class="work-card-desc">An animated cherry blossom goal tracker with focus timer, weekly planner, and multi-goal progress — all in one magical HTML file.</p></div>
+      <div class="work-card"><div class="work-card-bar bar-pink"></div><div class="work-card-label">Three.js · GSAP · WebGL</div><div class="work-card-title">Nada's World</div><p class="work-card-desc">Immersive dark fantasy portfolio — floating crystal island in space, star navigation, a flying witch, and rich canvas/SVG effects.</p></div>
+      <div class="work-card"><div class="work-card-bar bar-gold"></div><div class="work-card-label">Dark Navy · Gold · Teal</div><div class="work-card-title">RPG Portfolio</div><p class="work-card-desc">Game-inspired profile with XP bars, skill trees, quest-styled project cards, and a dual-portrait hero card with custom illustrations.</p></div>
+      <div class="work-card"><div class="work-card-bar bar-mauve"></div><div class="work-card-label">React · Firebase · Pixel</div><div class="work-card-title">Türkçe Günlük</div><p class="work-card-desc">Gamified Turkish journaling app with real-time friend chat, flashcards, leaderboards, and a retro pixel aesthetic.</p></div>
+      <div class="work-card"><div class="work-card-bar bar-pink"></div><div class="work-card-label">Stop-motion · Sound</div><div class="work-card-title">Naz Studio</div><p class="work-card-desc">Creative portfolio styled as a pink school locker — sticker navigation, scrapbook aesthetics, stop-motion animations, and a full sound system.</p></div>
+      <div class="work-card" style="border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:180px;"><div style="text-align:center;color:rgba(255,255,255,0.15);"><div style="font-size:28px;margin-bottom:6px;">+</div><div style="font-size:13px;">More soon</div></div></div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-skills">
+    <div class="glow-blob" style="width:700px;height:700px;bottom:-200px;left:-200px;"></div>
+    <div class="eyebrow">Toolbox</div>
+    <h2 class="sec-title">What I <em>Know</em></h2>
+    <p class="sec-body">Languages, tools, and the occasional dark art.</p>
+    <div class="skills-grid" id="skills-grid"></div>
+  </section>
+
+  <section class="section" id="sec-blog">
+    <div class="eyebrow">Writing</div>
+    <h2 class="sec-title">From My <em>Journal</em></h2>
+    <p class="sec-body">Thoughts on code, aesthetics, and the space between them.</p>
+    <div class="content-grid">
+      <div class="content-card"><div class="card-date">Jun 2025</div><div class="card-title">Why I Build Everything in a Single HTML File</div><p class="card-excerpt">The constraints become the aesthetic. No bundler, no build step — just pure creative flow in one file that does everything.</p></div>
+      <div class="content-card"><div class="card-date">Apr 2025</div><div class="card-title">Making the Web Sound Like Something</div><p class="card-excerpt">Web Audio API is an underused superpower. Here's how I add atmosphere, feedback, and emotion through sound.</p></div>
+      <div class="content-card"><div class="card-date">Feb 2025</div><div class="card-title">Dark Fantasy as Design Language</div><p class="card-excerpt">On building interfaces that feel like stepping into another world — and why portfolio sites should have a vibe, not just content.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-play">
+    <div class="eyebrow">Experiments</div>
+    <h2 class="sec-title">Just for <em>Fun</em></h2>
+    <p class="sec-body">Creative coding experiments, interactive toys, and happy accidents.</p>
+    <div class="content-grid">
+      <div class="content-card" style="border-color:rgba(100,220,200,0.12);"><div style="font-size:28px;margin-bottom:12px;">~</div><div class="card-title">Particle Ocean</div><p class="card-excerpt">3000 particles that respond to mouse movement like a living, breathing sea.</p></div>
+      <div class="content-card" style="border-color:rgba(212,168,255,0.12);"><div style="font-size:28px;margin-bottom:12px;">◇</div><div class="card-title">Crystal Generator</div><p class="card-excerpt">Generative SVG crystals that grow in real time. Every refresh is unique.</p></div>
+      <div class="content-card" style="border-color:rgba(201,168,212,0.12);"><div style="font-size:28px;margin-bottom:12px;">♩</div><div class="card-title">Mood Synth</div><p class="card-excerpt">Type a feeling, get a chord. A tiny Web Audio generative music toy.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-contact">
+    <div class="glow-blob" style="width:800px;height:800px;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+    <div class="eyebrow" style="text-align:center;">Let's Connect</div>
+    <h2 class="sec-title" style="text-align:center;">Send a <em>Signal</em></h2>
+    <p class="sec-body" style="text-align:center;margin:0 auto 0;">Whether it's a project, a collab, or just wanting to talk about dark fantasy aesthetics — my compowder is always open.</p>
+    <div class="contact-links">
+      <a class="btn-primary" href="mailto:hello@nadanawar.com">Email me</a>
+      <a class="btn-ghost" href="#">LinkedIn</a>
+      <a class="btn-ghost" href="#">GitHub</a>
+      <a class="btn-ghost" href="#">Twitter</a>
+    </div>
+    <div class="footer-note">Nada Nawar &copy; 2025 — built with love &amp; pink code</div>
+  </section>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// AUDIO
+// ══════════════════════════════════════════
+let actx = null;
+function getCtx() { if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+
+function playRingtone() {
+  const ctx = getCtx();
+  const seq = [[523,0],[659,.1],[784,.2],[1047,.32],[784,.46],[659,.58],[523,.7],[659,.84],[880,.96],[1047,1.08]];
+  seq.forEach(([f,t]) => {
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type='sine'; o.frequency.value=f;
+    const now=ctx.currentTime+t;
+    g.gain.setValueAtTime(0,now);
+    g.gain.linearRampToValueAtTime(0.16,now+.04);
+    g.gain.exponentialRampToValueAtTime(.001,now+.1);
+    o.start(now);o.stop(now+.12);
+  });
+}
+
+function playOpenSfx() {
+  const ctx=getCtx(),t=ctx.currentTime;
+  [880,1108,1319,1760].forEach((f,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type='sine'; o.frequency.setValueAtTime(f*.5,t+i*.07);
+    o.frequency.linearRampToValueAtTime(f,t+i*.07+.15);
+    g.gain.setValueAtTime(0,t+i*.07);
+    g.gain.linearRampToValueAtTime(.11,t+i*.07+.05);
+    g.gain.exponentialRampToValueAtTime(.001,t+i*.07+.25);
+    o.start(t+i*.07);o.stop(t+i*.07+.3);
+  });
+}
+
+function playFlySfx() {
+  const ctx=getCtx(),t=ctx.currentTime;
+  const buf=ctx.createBuffer(1,ctx.sampleRate*.3,ctx.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  const src=ctx.createBufferSource(); src.buffer=buf;
+  const filt=ctx.createBiquadFilter(); filt.type='bandpass';
+  filt.frequency.setValueAtTime(1800,t); filt.frequency.exponentialRampToValueAtTime(350,t+.3); filt.Q.value=2;
+  const g=ctx.createGain(); g.gain.setValueAtTime(.22,t); g.gain.exponentialRampToValueAtTime(.001,t+.3);
+  src.connect(filt);filt.connect(g);g.connect(ctx.destination);
+  src.start(t);src.stop(t+.3);
+  const o=ctx.createOscillator(),og=ctx.createGain();
+  o.connect(og);og.connect(ctx.destination); o.type='sine';
+  o.frequency.setValueAtTime(700,t); o.frequency.exponentialRampToValueAtTime(180,t+.28);
+  og.gain.setValueAtTime(.07,t); og.gain.exponentialRampToValueAtTime(.001,t+.28);
+  o.start(t);o.stop(t+.3);
+}
+
+// ══════════════════════════════════════════
+// PARTICLES
+// ══════════════════════════════════════════
+const cvs=document.getElementById('particle-canvas');
+const pctx=cvs.getContext('2d');
+let pts=[];
+function resizeCvs(){ cvs.width=innerWidth; cvs.height=innerHeight; }
+function mkPt(){
+  return { x:Math.random()*cvs.width, y:Math.random()*cvs.height,
+    sz:Math.random()*1.8+.4, vx:(Math.random()-.5)*.35, vy:-Math.random()*.45-.1,
+    op:Math.random()*.5+.1, life:1, decay:Math.random()*.0018+.0008,
+    col:['#C9A8D4','#E0C0E8','#FFB8E0','#D8D0FF','rgba(255,255,255,0.6)'][Math.floor(Math.random()*5)] };
+}
+function initPts(){ pts=Array.from({length:70},()=>{ const p=mkPt(); p.y=Math.random()*cvs.height; return p; }); }
+function animPts(){
+  pctx.clearRect(0,0,cvs.width,cvs.height);
+  pts.forEach((p,i)=>{
+    p.x+=p.vx; p.y+=p.vy; p.life-=p.decay;
+    if(p.life<=0||p.y<-5){ pts[i]=mkPt(); pts[i].y=cvs.height+5; return; }
+    pctx.save(); pctx.globalAlpha=p.life*p.op;
+    pctx.fillStyle=p.col; pctx.beginPath(); pctx.arc(p.x,p.y,p.sz,0,Math.PI*2); pctx.fill();
+    pctx.restore();
+  });
+  requestAnimationFrame(animPts);
+}
+resizeCvs(); initPts(); animPts();
+window.addEventListener('resize',resizeCvs);
+
+// ══════════════════════════════════════════
+// HEART BLINK — calling sequence
+// ══════════════════════════════════════════
+const heartRing = document.getElementById('screen-heart-ring');
+let blinkTimer=null, isOpen=false, blinkN=0;
+const colors = ['#7AAAD8','#B0D8FF','#4878A8','#C8E8FF','#2858A0'];
+
+function blinkHeart() {
+  blinkN=0;
+  blinkTimer = setInterval(()=>{
+    blinkN++;
+    const on = blinkN%2===0;
+    heartRing.style.opacity = on ? '1' : '0.08';
+    if(blinkN>=14) {
+      clearInterval(blinkTimer);
+      heartRing.style.opacity='1';
+      playRingtone();
+    }
+  },100);
+}
+
+function startCallLoop() {
+  blinkHeart();
+  const t1=setTimeout(()=>{ if(!isOpen) blinkHeart(); },2400);
+  const t2=setTimeout(()=>{ if(!isOpen) blinkHeart(); },4800);
+}
+
+// ══════════════════════════════════════════
+// OPEN COMPACT ON CLICK
+// ══════════════════════════════════════════
+const compVisual = document.getElementById('compact-visual');
+const closedSvg  = document.getElementById('compact-closed');
+const openSvg    = document.getElementById('compact-open');
+const openPrompt = document.getElementById('open-prompt');
+const scrollHint = document.getElementById('scroll-hint');
+const callRings  = document.getElementById('call-rings');
+
+compVisual.addEventListener('click', openCompact);
+
+function openCompact() {
+  if(isOpen) return;
+  isOpen=true;
+  getCtx(); // unlock
+  if(blinkTimer) clearInterval(blinkTimer);
+
+  playOpenSfx();
+  callRings.style.display='none';
+  openPrompt.style.display='none';
+
+  // Swap SVGs with a quick fade
+  closedSvg.style.transition='opacity .35s ease';
+  closedSvg.style.opacity='0';
+  setTimeout(()=>{
+    closedSvg.style.display='none';
+    openSvg.style.display='block';
+    openSvg.style.opacity='0';
+    openSvg.style.transition='opacity .4s ease';
+    requestAnimationFrame(()=>{ openSvg.style.opacity='1'; });
+    setTimeout(()=>{ scrollHint.classList.add('show'); },700);
+  },380);
+}
+
+// Powder square clicks in open state
+document.querySelectorAll('.powder-sq').forEach(sq=>{
+  sq.addEventListener('click', e=>{
+    e.stopPropagation();
+    const sec=sq.getAttribute('data-section');
+    if(!hasScrolled){
+      hasScrolled=true;
+      flyToBag(()=>{ setTimeout(()=>{ const el=document.getElementById('sec-'+sec); if(el) el.scrollIntoView({behavior:'smooth'}); },300); });
+    } else {
+      const el=document.getElementById('sec-'+sec);
+      if(el) el.scrollIntoView({behavior:'smooth'});
+    }
+  });
+});
+
+// ══════════════════════════════════════════
+// SCROLL — fly compact to bag
+// ══════════════════════════════════════════
+let hasScrolled=false;
+const landing    = document.getElementById('landing');
+const mainCont   = document.getElementById('main-content');
+const quickNav   = document.getElementById('quick-nav');
+const bagBtn     = document.getElementById('bag-btn');
+const flyCompact = document.getElementById('flying-compact');
+
+function onScrollAway() {
+  if(!isOpen||hasScrolled) return;
+  hasScrolled=true;
+  flyToBag(null);
+}
+
+window.addEventListener('wheel', onScrollAway, {passive:true});
+let _ts=0;
+window.addEventListener('touchstart',e=>{ _ts=e.touches[0].clientY; },{passive:true});
+window.addEventListener('touchmove',e=>{ if(_ts-e.touches[0].clientY>28) onScrollAway(); },{passive:true});
+
+function flyToBag(cb) {
+  const scRect = openSvg.getBoundingClientRect();
+  const bagRect = bagBtn.getBoundingClientRect();
+
+  // Position flying compact over open svg
+  flyCompact.style.left=(scRect.left+scRect.width/2-110)+'px';
+  flyCompact.style.top=(scRect.top+scRect.height/2-70)+'px';
+  flyCompact.style.width='220px';
+  flyCompact.style.opacity='1';
+  flyCompact.style.transform='rotate(0deg) scale(1)';
+  flyCompact.style.transition='none';
+  flyCompact.style.display='block';
+
+  openSvg.style.opacity='0'; openSvg.style.transition='opacity .25s';
+  playFlySfx();
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    flyCompact.style.transition='all .85s cubic-bezier(.4,0,.2,1)';
+    flyCompact.style.left=(bagRect.left+bagRect.width/2-28)+'px';
+    flyCompact.style.top=(bagRect.top+bagRect.height/2-18)+'px';
+    flyCompact.style.width='56px';
+    flyCompact.style.opacity='.5';
+    flyCompact.style.transform='rotate(720deg) scale(0.4)';
+  }));
+
+  setTimeout(()=>{
+    flyCompact.style.display='none';
+    landing.classList.add('fade-out');
+    setTimeout(()=>{
+      landing.style.display='none';
+      mainCont.classList.add('show');
+      quickNav.classList.add('show');
+      bagBtn.classList.add('show');
+      window.scrollTo(0,0);
+      buildSkills();
+      initReveal();
+      if(cb) cb();
+    },800);
+  },860);
+}
+
+// ══════════════════════════════════════════
+// BAG CLICK — fly compact out
+// ══════════════════════════════════════════
+let overlayOut=false;
+bagBtn.addEventListener('click', flyOut);
+
+function flyOut(){
+  if(overlayOut) return;
+  overlayOut=true;
+  getCtx();
+
+  const bagRect=bagBtn.getBoundingClientRect();
+  const tx=innerWidth/2-110, ty=innerHeight/2-90;
+
+  flyCompact.style.left=(bagRect.left+bagRect.width/2-28)+'px';
+  flyCompact.style.top=(bagRect.top+bagRect.height/2-18)+'px';
+  flyCompact.style.width='56px';
+  flyCompact.style.opacity='0';
+  flyCompact.style.transform='rotate(0deg) scale(.3)';
+  flyCompact.style.transition='none';
+  flyCompact.style.display='block';
+
+  playFlySfx();
+
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    flyCompact.style.transition='all .9s cubic-bezier(.34,1.4,.64,1)';
+    flyCompact.style.left=tx+'px';
+    flyCompact.style.top=ty+'px';
+    flyCompact.style.width='220px';
+    flyCompact.style.opacity='1';
+    flyCompact.style.transform='rotate(-720deg) scale(1)';
+  }));
+
+  setTimeout(()=>{
+    flyCompact.style.display='none';
+    document.getElementById('compact-overlay').classList.add('show');
+  },900);
+}
+
+window.closeOverlay=function(){
+  playFlySfx();
+  document.getElementById('compact-overlay').classList.remove('show');
+  setTimeout(()=>{ overlayOut=false; },400);
+};
+
+document.getElementById('compact-overlay').addEventListener('click',function(e){
+  if(e.target===this) closeOverlay();
+});
+
+window.goToSection=function(id){
+  closeOverlay();
+  setTimeout(()=>{ const el=document.getElementById('sec-'+id); if(el) el.scrollIntoView({behavior:'smooth'}); },350);
+};
+
+// ══════════════════════════════════════════
+// SKILLS
+// ══════════════════════════════════════════
+const SKILLS=[
+  {n:'HTML / CSS',pct:.95},{n:'JavaScript',pct:.92},{n:'Canvas / SVG',pct:.88},
+  {n:'Web Audio API',pct:.82},{n:'React',pct:.78},{n:'Firebase',pct:.75},
+  {n:'GSAP',pct:.80},{n:'Three.js',pct:.68},{n:'Creative Coding',pct:.96},
+  {n:'Turkish (learning)',pct:.45},{n:'Responsive Design',pct:.93},{n:'Motion Design',pct:.87},
+];
+
+function buildSkills(){
+  const grid=document.getElementById('skills-grid');
+  if(grid.childElementCount>0) return;
+  SKILLS.forEach(s=>{
+    const d=document.createElement('div');
+    d.className='skill-pill';
+    d.innerHTML=`<div style="flex:1;min-width:0"><div class="skill-name">${s.n}</div><div class="skill-bar-bg"><div class="skill-bar" data-pct="${s.pct}"></div></div></div>`;
+    grid.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════
+// INTERSECTION OBSERVER — reveals
+// ══════════════════════════════════════════
+function initReveal(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(!en.isIntersecting) return;
+      const el=en.target;
+      if(el.classList.contains('skill-pill')){
+        el.classList.add('reveal');
+        const bar=el.querySelector('.skill-bar');
+        if(bar){ setTimeout(()=>{ bar.style.transform=`scaleX(${bar.dataset.pct})`; },120); }
+      } else {
+        el.style.opacity='1'; el.style.transform='translateY(0)';
+      }
+      obs.unobserve(el);
+    });
+  },{threshold:.12});
+
+  document.querySelectorAll('.work-card,.content-card').forEach((el,i)=>{
+    el.style.opacity='0'; el.style.transform='translateY(24px)';
+    el.style.transition=`opacity .6s ease ${i*.07}s,transform .6s ease ${i*.07}s`;
+    obs.observe(el);
+  });
+  document.querySelectorAll('.skill-pill').forEach(el=>obs.observe(el));
+}
+
+// ══════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════
+setTimeout(startCallLoop, 900);
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done"
+Output
